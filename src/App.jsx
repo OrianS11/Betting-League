@@ -21,6 +21,7 @@ export default function App() {
     const wins = player.bets.filter(b => b.status === 'won').length;
     const losses = player.bets.filter(b => b.status === 'lost').length;
     const played = wins + losses;
+
     const profit = player.bets.reduce((total, bet) => {
       if (bet.status === 'won') return total + bet.stake * (bet.odds - 1);
       if (bet.status === 'lost') return total - bet.stake;
@@ -106,6 +107,7 @@ export default function App() {
         <div className="eyebrow">THE COMPETITION</div>
         <h1>Η κατάταξη<span>.</span></h1>
         <p>Πέντε παίκτες. Ένας πρωταθλητής.</p>
+
         <div className="hero-stats">
           <div><strong>05</strong><small>PLAYERS</small></div>
           <div><strong>100€</strong><small>START BUDGET</small></div>
@@ -130,32 +132,44 @@ export default function App() {
         </div>
 
         {ranked.map((player, index) => (
-          <div className={`player-row ${index === 0 ? 'first' : ''}`} key={player.id}>
+          <div
+            className={`player-row ${index === 0 ? 'first' : ''}`}
+            key={player.id}
+          >
             <div className="player-info">
-              <div className="rank">{index === 0 ? '👑' : `0${index + 1}`}</div>
+              <div className="rank">
+                {index === 0 ? '👑' : `0${index + 1}`}
+              </div>
               <div>
                 <strong>{player.name}</strong>
                 <small>{player.bets.length} στοιχήματα</small>
               </div>
             </div>
+
             <div className="record">
               <b>{player.wins}</b><span> / </span>{player.losses}
             </div>
+
             <div className="winrate">{player.winRate}%</div>
             <div className="balance">{player.budget.toFixed(2)}€</div>
           </div>
         ))}
       </section>
 
-      <button className="add-button" onClick={() => setShowForm(true)}>
+      <button
+        className="add-button"
+        onClick={() => setShowForm(true)}
+      >
         <span>＋</span> ΝΕΑ ΚΑΤΑΧΩΡΗΣΗ
       </button>
 
       <section className="history">
         <div className="eyebrow">ACTIVITY</div>
         <h2>Τελευταίες κινήσεις</h2>
+
         {players.flatMap(p => p.bets.map(b => ({
-          ...b, player: p.name
+          ...b,
+          player: p.name
         }))).length === 0 ? (
           <div className="empty">
             <div>📊</div>
@@ -164,62 +178,117 @@ export default function App() {
           </div>
         ) : (
           players.flatMap(p => p.bets.map(b => ({
-            ...b, player: p.name
+            ...b,
+            player: p.name
           }))).sort((a, b) => b.id - a.id).map(b => (
             <div className="history-row" key={b.id}>
               <div>
                 <strong>{b.player}</strong>
-                <small>{b.description || 'Χωρίς περιγραφή'} · {b.date}</small>
+                <small>
+                  {b.description || 'Χωρίς περιγραφή'} · {b.date}
+                </small>
               </div>
               <div className="history-result">
                 <strong>{b.stake}€</strong>
-                <small>{b.status === 'won' ? 'ΝΙΚΗ' : b.status === 'lost' ? 'ΗΤΤΑ' : 'ΑΝΟΙΧΤΟ'}</small>
+                <small>
+                  {b.status === 'won'
+                    ? 'ΝΙΚΗ'
+                    : b.status === 'lost'
+                      ? 'ΗΤΤΑ'
+                      : 'ΑΝΟΙΧΤΟ'}
+                </small>
               </div>
             </div>
           ))
         )}
       </section>
 
-      <footer>BETTING LEAGUE <span>•</span> PRIVATE & FRIENDS</footer>
+      <footer>
+        BETTING LEAGUE <span>•</span> PRIVATE & FRIENDS
+      </footer>
 
       {showForm && (
-        <div className="modal-backdrop" onClick={() => setShowForm(false)}>
-          <form className="modal" onSubmit={addBet} onClick={e => e.stopPropagation()}>
+        <div
+          className="modal-backdrop"
+          onClick={() => setShowForm(false)}
+        >
+          <form
+            className="modal"
+            onSubmit={addBet}
+            onClick={e => e.stopPropagation()}
+          >
             <div className="modal-top">
               <div>
                 <div className="eyebrow">NEW ENTRY</div>
                 <h2>Νέα καταχώρηση</h2>
               </div>
-              <button type="button" className="close" onClick={() => setShowForm(false)}>×</button>
+              <button
+                type="button"
+                className="close"
+                onClick={() => setShowForm(false)}
+              >
+                ×
+              </button>
             </div>
 
             <label>ΠΑΙΚΤΗΣ</label>
-            <select value={playerId} onChange={e => setPlayerId(e.target.value)}>
-              {players.map(p => <option value={p.id} key={p.id}>{p.name}</option>)}
+            <select
+              value={playerId}
+              onChange={e => setPlayerId(e.target.value)}
+            >
+              {players.map(p => (
+                <option value={p.id} key={p.id}>{p.name}</option>
+              ))}
             </select>
 
             <label>ΠΕΡΙΓΡΑΦΗ ΑΓΩΝΑ</label>
-            <input value={description} onChange={e => setDescription(e.target.value)} placeholder="π.χ. Lakers - Celtics" />
+            <input
+              value={description}
+              onChange={e => setDescription(e.target.value)}
+              placeholder="π.χ. Lakers - Celtics"
+            />
 
             <div className="form-grid">
               <div>
                 <label>ΠΟΝΤΑΡΙΣΜΑ (€)</label>
-                <input type="number" min="0.01" step="0.01" required value={stake} onChange={e => setStake(e.target.value)} placeholder="10" />
+                <input
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  required
+                  value={stake}
+                  onChange={e => setStake(e.target.value)}
+                  placeholder="10"
+                />
               </div>
+
               <div>
                 <label>ΑΠΟΔΟΣΗ</label>
-                <input type="number" min="1.01" step="0.01" required value={odds} onChange={e => setOdds(e.target.value)} placeholder="2.00" />
+                <input
+                  type="number"
+                  min="1.01"
+                  step="0.01"
+                  required
+                  value={odds}
+                  onChange={e => setOdds(e.target.value)}
+                  placeholder="2.00"
+                />
               </div>
             </div>
 
             <label>ΑΠΟΤΕΛΕΣΜΑ</label>
-            <select value={status} onChange={e => setStatus(e.target.value)}>
+            <select
+              value={status}
+              onChange={e => setStatus(e.target.value)}
+            >
               <option value="open">Ανοιχτό</option>
               <option value="won">Νίκη</option>
               <option value="lost">Ήττα</option>
             </select>
 
-            <button className="submit-button" type="submit">ΑΠΟΘΗΚΕΥΣΗ</button>
+            <button className="submit-button" type="submit">
+              ΑΠΟΘΗΚΕΥΣΗ
+            </button>
           </form>
         </div>
       )}
